@@ -26,6 +26,37 @@ void write(Function() document, value,
   });
 }
 
+void writeAt(Function() document, value,
+    {Map<String, Object?> results = const {},
+    Map<String, String> failures = const {},
+    Set<String> rootReplacements = const {}}) {
+  group('Writing "$value" to "${document()}" in place', () {
+    results.forEach((pointer, expected) {
+      test('At "$pointer" makes "$expected"', () {
+        final doc = document();
+        final result = JsonPointer(pointer).writeAt(doc, value);
+        expect(result, equals(expected));
+        if (rootReplacements.contains(pointer)) {
+          expect(doc, equals(document()));
+        } else {
+          expect(result, same(doc));
+        }
+      });
+    });
+    failures.forEach((pointer, expected) {
+      test('At "$pointer" fails at "$expected"', () {
+        final doc = document();
+        expect(
+            () => JsonPointer(pointer).writeAt(doc, value),
+            throwsA(predicate((e) =>
+                e is BadRoute &&
+                e.toString() == 'No value found at $expected')));
+        expect(doc, equals(document()));
+      });
+    });
+  });
+}
+
 void main() {
   write(() => 'foo', 42, results: {'': 42});
 
@@ -87,4 +118,28 @@ void main() {
       ]
     }
   });
+  writeAt(
+      () => <String, Object?>{
+            'foo': [
+              <String, Object?>{'bar': 'baz'}
+            ]
+          },
+      42,
+      results: {
+        '/foo/0/bar': {
+          'foo': [
+            {'bar': 42}
+          ]
+        },
+      });
+  writeAt(() => <String, Object?>{}, 42, results: {
+    '/a/-/0/b': {
+      'a': [
+        {
+          '0': {'b': 42}
+        }
+      ]
+    }
+  });
+  writeAt(() => 'foo', 42, results: {'': 42}, rootReplacements: {''});
 }

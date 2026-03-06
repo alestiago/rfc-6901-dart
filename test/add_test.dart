@@ -26,6 +26,37 @@ void add(Function() document, value,
   });
 }
 
+void addAt(Function() document, value,
+    {Map<String, Object?> results = const {},
+    Map<String, String> failures = const {},
+    Set<String> rootReplacements = const {}}) {
+  group('Adding "$value" to "${document()}" in place', () {
+    results.forEach((pointer, expected) {
+      test('At "$pointer" makes "$expected"', () {
+        final doc = document();
+        final result = JsonPointer(pointer).addAt(doc, value);
+        expect(result, equals(expected));
+        if (rootReplacements.contains(pointer)) {
+          expect(doc, equals(document()));
+        } else {
+          expect(result, same(doc));
+        }
+      });
+    });
+    failures.forEach((pointer, expected) {
+      test('At "$pointer" fails at "$expected"', () {
+        final doc = document();
+        expect(
+            () => JsonPointer(pointer).addAt(doc, value),
+            throwsA(predicate((e) =>
+                e is BadRoute &&
+                e.toString() == 'No value found at $expected')));
+        expect(doc, equals(document()));
+      });
+    });
+  });
+}
+
 void main() {
   add(() => {}, 42, results: {
     '': 42,
@@ -66,5 +97,19 @@ void main() {
     '/foo': '/foo',
     '/00': '/00',
     '/01': '/01',
+  });
+
+  addAt(
+      () => <String, Object?>{
+            'foo': <String, Object?>{'bar': true}
+          },
+      42,
+      results: {
+        '/foo': {'foo': 42},
+      });
+
+  addAt(() => [1, 2, 3], 42, results: {
+    '/1': [1, 42, 2, 3],
+    '/-': [1, 2, 3, 42],
   });
 }

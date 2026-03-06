@@ -40,11 +40,38 @@ class ArrayIndex extends ObjectMember {
   }
 
   @override
+  Object? addAt(Object? document, Object? newValue) {
+    if (document is List && index >= 0 && index <= document.length) {
+      document.insert(index, newValue);
+      return document;
+    }
+    return super.addAt(document, newValue);
+  }
+
+  @override
   Object? remove(Object? document) {
     if (document is List && _applicableTo(document)) {
       return [...document]..removeAt(index);
     }
     return super.remove(document);
+  }
+
+  @override
+  Object? removeAt(Object? document) {
+    if (document is List && _applicableTo(document)) {
+      document.removeAt(index);
+      return document;
+    }
+    return super.removeAt(document);
+  }
+
+  @override
+  Object? writeAt(Object? document, Object? newValue) {
+    if (document is List && _applicableTo(document)) {
+      document[index] = newValue;
+      return document;
+    }
+    return super.writeAt(document, newValue);
   }
 
   bool _applicableTo(List document) => index >= 0 && index < document.length;

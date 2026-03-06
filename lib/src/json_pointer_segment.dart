@@ -24,6 +24,16 @@ class JsonPointerSegment with Encoding implements JsonPointer {
   }
 
   @override
+  Object? addAt(Object? document, Object? newValue) {
+    final node = parent.read(document);
+    try {
+      return parent.writeAt(document, _reference.addAt(node, newValue));
+    } on ReferenceFailure {
+      throw BadRoute(this, document);
+    }
+  }
+
+  @override
   Object? read(Object? document, {Object? Function()? orElse}) {
     final node = parent.read(document, orElse: orElse);
     try {
@@ -45,10 +55,30 @@ class JsonPointerSegment with Encoding implements JsonPointer {
   }
 
   @override
+  Object? removeAt(Object? document) {
+    final node = parent.read(document);
+    try {
+      return parent.writeAt(document, _reference.removeAt(node));
+    } on ReferenceFailure {
+      throw BadRoute(this, document);
+    }
+  }
+
+  @override
   Object? write(Object? document, Object? newValue) {
     final node = parent.read(document, orElse: _reference.emptyDocument);
     try {
       return parent.write(document, _reference.write(node, newValue));
+    } on ReferenceFailure {
+      throw BadRoute(this, document);
+    }
+  }
+
+  @override
+  Object? writeAt(Object? document, Object? newValue) {
+    final node = parent.read(document, orElse: _reference.emptyDocument);
+    try {
+      return parent.writeAt(document, _reference.writeAt(node, newValue));
     } on ReferenceFailure {
       throw BadRoute(this, document);
     }

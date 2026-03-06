@@ -29,6 +29,11 @@ abstract class Reference {
   /// Otherwise throws [ReferenceFailure].
   Object? write(Object? document, Object? newValue);
 
+  /// Mutates [document] in place with the referenced value set to [newValue].
+  ///
+  /// Semantics are the same as [write].
+  Object? writeAt(Object? document, Object? newValue);
+
   /// Returns a copy of the [document] with the referenced value set to [newValue].
   /// When a non-existing [Map] (JSON Object) key is referred, it will be added to the map.
   /// When an existing index in a [List] (JSON Array) is referred,
@@ -37,12 +42,22 @@ abstract class Reference {
   /// Otherwise throws [ReferenceFailure].
   Object? add(Object? document, Object? newValue);
 
+  /// Mutates [document] in place with [newValue] added at the reference location.
+  ///
+  /// Semantics are the same as [add].
+  Object? addAt(Object? document, Object? newValue);
+
   /// Returns a copy of the [document] with the referenced value removed.
   /// When an existing [Map] (JSON Object) key is referred, it will be removed from the map.
   /// When an existing index in a [List] (JSON Array) is referred,
   /// it will be removed and the elements above the index will be shifted to the left.
   /// Otherwise throws [ReferenceFailure].
   Object? remove(Object? document);
+
+  /// Mutates [document] in place with the referenced value removed.
+  ///
+  /// Semantics are the same as [remove].
+  Object? removeAt(Object? document);
 
   /// Creates an empty document for which this reference is applicable.
   Object emptyDocument();

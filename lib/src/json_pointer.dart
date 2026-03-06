@@ -71,6 +71,13 @@ abstract class JsonPointer {
   /// ```
   Object? write(Object? document, Object? newValue);
 
+  /// Writes [newValue] at the referenced location, mutating [document] in place
+  /// whenever possible.
+  ///
+  /// For the empty pointer (`''`), this method returns [newValue] since the
+  /// caller root binding cannot be mutated in place in Dart.
+  Object? writeAt(Object? document, Object? newValue);
+
   /// Returns a copy of [document] with the [newValue] added at the referenced location.
   ///
   /// The semantics of this method is the same as the "add" operation
@@ -85,6 +92,13 @@ abstract class JsonPointer {
   /// will be thrown.
   Object? add(Object? document, Object? newValue);
 
+  /// Adds [newValue] at the referenced location, mutating [document] in place
+  /// whenever possible.
+  ///
+  /// The semantics match [add], but update mutable containers directly.
+  /// For the empty pointer (`''`), this method returns [newValue].
+  Object? addAt(Object? document, Object? newValue);
+
   /// Returns a copy of [document] with the value at the referenced location removed.
   /// This method returns null if the entire document is referenced
   /// (i.e. JSON Path expression is an empty string).
@@ -96,6 +110,13 @@ abstract class JsonPointer {
   /// If the target location specifies an array index, the value at the index is removed
   /// and the elements with higher indexes are shifted to the left.
   Object? remove(Object? document);
+
+  /// Removes the value at the referenced location, mutating [document] in place
+  /// whenever possible.
+  ///
+  /// The semantics match [remove], but update mutable containers directly.
+  /// For the empty pointer (`''`), this method returns `null`.
+  Object? removeAt(Object? document);
 
   /// Returns the string representation of the pointer.
   @override

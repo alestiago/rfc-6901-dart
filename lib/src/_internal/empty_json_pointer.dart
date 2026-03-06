@@ -14,13 +14,22 @@ class EmptyJsonPointer with Encoding implements JsonPointer {
   Object? add(Object? document, Object? newValue) => newValue;
 
   @override
+  Object? addAt(Object? document, Object? newValue) => newValue;
+
+  @override
   Object? read(Object? document, {Object? Function()? orElse}) => document;
 
   @override
   Object? remove(Object? document) => null;
 
   @override
+  Object? removeAt(Object? document) => null;
+
+  @override
   Object? write(Object? document, Object? newValue) => newValue;
+
+  @override
+  Object? writeAt(Object? document, Object? newValue) => newValue;
 
   @override
   String toString() => '';

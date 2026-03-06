@@ -13,5 +13,14 @@ class NewElement extends ObjectMember {
       : super.write(document, newValue);
 
   @override
+  Object? writeAt(Object? document, Object? newValue) {
+    if (document is List) {
+      document.add(newValue);
+      return document;
+    }
+    return super.writeAt(document, newValue);
+  }
+
+  @override
   List emptyDocument() => [];
 }

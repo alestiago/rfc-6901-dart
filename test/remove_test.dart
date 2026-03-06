@@ -26,6 +26,37 @@ void remove(Function() document,
   });
 }
 
+void removeAt(Function() document,
+    {Map<String, Object?> results = const {},
+    Map<String, String> failures = const {},
+    Set<String> rootReplacements = const {}}) {
+  group('Removing from "${document()}" in place', () {
+    results.forEach((pointer, expected) {
+      test('At "$pointer" makes "$expected"', () {
+        final doc = document();
+        final result = JsonPointer(pointer).removeAt(doc);
+        expect(result, equals(expected));
+        if (rootReplacements.contains(pointer)) {
+          expect(doc, equals(document()));
+        } else {
+          expect(result, same(doc));
+        }
+      });
+    });
+    failures.forEach((pointer, expected) {
+      test('At "$pointer" fails at "$expected"', () {
+        final doc = document();
+        expect(
+            () => JsonPointer(pointer).removeAt(doc),
+            throwsA(predicate((e) =>
+                e is BadRoute &&
+                e.toString() == 'No value found at $expected')));
+        expect(doc, equals(document()));
+      });
+    });
+  });
+}
+
 void main() {
   remove(
       () => {
@@ -66,4 +97,21 @@ void main() {
       });
 
   remove(() => 42, failures: {'/foo': '/foo', '/0': '/0'});
+  removeAt(
+      () => {
+            'foo': [
+              1,
+              2,
+              {'bar': true}
+            ]
+          },
+      results: {
+        '/foo/2/bar': {
+          'foo': [1, 2, {}]
+        },
+        '/foo/1': {
+          'foo': [1, {'bar': true}]
+        },
+      });
+  removeAt(() => {'foo': 1}, results: {'': null}, rootReplacements: {''});
 }
